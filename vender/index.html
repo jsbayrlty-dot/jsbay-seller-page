@@ -354,7 +354,9 @@ function sendToMailchimp(d, coreOnly){
     p.set("EMAIL", d.email);
     p.set(MC_TAGS.first, parts.shift() || "");
     p.set(MC_TAGS.last, parts.join(" "));
-    p.set(MC_TAGS.phone, d.phone);
+    let ph = String(d.phone).replace(/\D/g, "");
+    if (ph.length === 11 && ph[0] === "1") ph = ph.slice(1);
+    p.set(MC_TAGS.phone, ph.length === 10 ? "(" + ph.slice(0,3) + ") " + ph.slice(3,6) + "-" + ph.slice(6) : d.phone);
     if (!coreOnly){
       p.set(MC_TAGS.address, d.address);
       p.set(MC_TAGS.timeline, d.timeline);
