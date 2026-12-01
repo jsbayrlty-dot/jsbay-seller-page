@@ -363,6 +363,7 @@ function sendToMailchimp(d, coreOnly){
       p.set(MC_TAGS.address, d.address);
       p.set(MC_TAGS.timeline, d.timeline);
       p.set(MC_TAGS.offer, d.offer);
+      p.set("LANG", d.language === "es" ? "es" : "en");
     }
     p.set("MC_LANGUAGE", d.language === "es" ? "es" : "en");
     p.set("c", cb);
