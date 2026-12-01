@@ -343,10 +343,10 @@
 const FORM_ENDPOINT = "";
 const CONTACT_EMAIL = "info@jsbayrealty.com";
 // Mailchimp: paste the embedded-form address (…list-manage.com/subscribe/post?u=…&id=…) here.
-const MAILCHIMP_URL = "";
+const MAILCHIMP_URL = "https://jsbayrealty.us17.list-manage.com/subscribe/post?u=9fb7bee783b0e5da96771cca3&id=a698e028d9&f_id=0034f2e0f0";
 // Mailchimp merge tags (Audience → Settings → Audience fields and merge tags)
 const MC_TAGS = { first:"FNAME", last:"LNAME", phone:"PHONE", address:"PROPADDR", timeline:"TIMELINE", offer:"OFFER" };
-function sendToMailchimp(d){
+function sendToMailchimp(d, coreOnly){
   return new Promise((resolve, reject) => {
     const cb = "mc_cb_" + Date.now();
     const parts = String(d.name).trim().split(/\s+/);
@@ -355,9 +355,11 @@ function sendToMailchimp(d){
     p.set(MC_TAGS.first, parts.shift() || "");
     p.set(MC_TAGS.last, parts.join(" "));
     p.set(MC_TAGS.phone, d.phone);
-    p.set(MC_TAGS.address, d.address);
-    p.set(MC_TAGS.timeline, d.timeline);
-    p.set(MC_TAGS.offer, d.offer);
+    if (!coreOnly){
+      p.set(MC_TAGS.address, d.address);
+      p.set(MC_TAGS.timeline, d.timeline);
+      p.set(MC_TAGS.offer, d.offer);
+    }
     p.set("MC_LANGUAGE", d.language === "es" ? "es" : "en");
     p.set("c", cb);
     const s = document.createElement("script");
@@ -481,7 +483,11 @@ form.addEventListener("submit", async (e) => {
   };
   if (MAILCHIMP_URL){
     try{ await sendToMailchimp(data); form.reset(); show("ok","ok"); }
-    catch(err){ show("err","fail"); }
+    catch(err){
+      // Safety net: retry with just name, email, phone so the lead is never lost
+      try{ await sendToMailchimp(data, true); form.reset(); show("ok","ok"); }
+      catch(err2){ show("err","fail"); }
+    }
   } else if (FORM_ENDPOINT){
     try{
       const r = await fetch(FORM_ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify(data)});
