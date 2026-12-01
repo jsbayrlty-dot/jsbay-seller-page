@@ -351,6 +351,36 @@
    Leave empty and the form opens a pre-filled email to info@jsbayrealty.com instead. */
 const FORM_ENDPOINT = "";
 const CONTACT_EMAIL = "info@jsbayrealty.com";
+// Mailchimp: paste the embedded-form address (…list-manage.com/subscribe/post?u=…&id=…) here.
+const MAILCHIMP_URL = "";
+// Mailchimp merge tags (Audience → Settings → Audience fields and merge tags)
+const MC_TAGS = { first:"FNAME", last:"LNAME", phone:"PHONE", address:"PROPADDR", timeline:"TIMELINE", offer:"OFFER" };
+function sendToMailchimp(d){
+  return new Promise((resolve, reject) => {
+    const cb = "mc_cb_" + Date.now();
+    const parts = String(d.name).trim().split(/\s+/);
+    const p = new URLSearchParams();
+    p.set("EMAIL", d.email);
+    p.set(MC_TAGS.first, parts.shift() || "");
+    p.set(MC_TAGS.last, parts.join(" "));
+    p.set(MC_TAGS.phone, d.phone);
+    p.set(MC_TAGS.address, d.address);
+    p.set(MC_TAGS.timeline, d.timeline);
+    p.set(MC_TAGS.offer, d.offer);
+    p.set("MC_LANGUAGE", d.language === "es" ? "es" : "en");
+    p.set("c", cb);
+    const s = document.createElement("script");
+    const done = () => { delete window[cb]; s.remove(); };
+    const timer = setTimeout(() => { done(); reject(0); }, 15000);
+    window[cb] = (r) => {
+      clearTimeout(timer); done();
+      if (r && (r.result === "success" || /already subscribed/i.test(r.msg || ""))) resolve(); else reject(r);
+    };
+    s.onerror = () => { clearTimeout(timer); done(); reject(0); };
+    s.src = MAILCHIMP_URL.replace(/&amp;/g, "&").replace("/subscribe/post?", "/subscribe/post-json?") + "&" + p.toString();
+    document.body.appendChild(s);
+  });
+}
 const PAGE_TITLE = {
   en:"Free Curb Appeal Checklist | J & S Bay Realty – Pasco & Hillsborough",
   es:"Lista Gratis para Mejorar el Frente de su Casa | J & S Bay Realty"
@@ -464,7 +494,10 @@ form.addEventListener("submit", async (e) => {
     timeline:f.timeline, offer:f.offer, language:lang, consent:"yes", submitted:new Date().toISOString(),
     source:"Seller landing page"
   };
-  if (FORM_ENDPOINT){
+  if (MAILCHIMP_URL){
+    try{ await sendToMailchimp(data); form.reset(); show("ok","ok"); }
+    catch(err){ show("err","fail"); }
+  } else if (FORM_ENDPOINT){
     try{
       const r = await fetch(FORM_ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify(data)});
       if(!r.ok) throw 0;
