@@ -10,8 +10,9 @@ J & S Bay Realty landing pages, hosted on GitHub Pages at https://home.jsbayreal
 | /buy | Free Buyer Game Plan call + Buyer Guide (English) |
 | /comprar | Same page in Spanish |
 | /buyer-guide · /guia-comprador | Public Buyer Guide (EN · ES), linked from the buyer welcome emails |
+| /starkey-ranch | Starkey Ranch farm page: home value review + prep walk-through (Spanish: /starkey-ranch/?lang=es). Leads tagged Area = Starkey Ranch |
 | / | Sends visitors to /sell or /vender based on phone language |
 
-Coming: farm pages (Starkey Ranch, Asturia, The Preserve, Bexley).
+Coming: farm pages for Asturia, The Preserve, Bexley (in that order).
 
 Contact: 813-551-2835 · info@jsbayrealty.com · J & S Bay Realty Lic. CQ1073192 · Javier A. Pagan Lic. BK3024077
