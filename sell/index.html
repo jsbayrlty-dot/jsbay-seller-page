@@ -354,6 +354,9 @@ function sendToMailchimp(d, coreOnly){
     const parts = String(d.name).trim().split(/\s+/);
     const p = new URLSearchParams();
     p.set("EMAIL", d.email);
+    p.set("LEADTYPE", d.leadType || "Seller");
+    p.set("SOURCE", d.page || "");
+    if (d.area) p.set("AREA", d.area);
     p.set(MC_TAGS.first, parts.shift() || "");
     p.set(MC_TAGS.last, parts.join(" "));
     let ph = String(d.phone).replace(/\D/g, "");
@@ -484,7 +487,8 @@ form.addEventListener("submit", async (e) => {
   const data = {
     name:f.name, phone:f.phone, email:f.email, address:f.address,
     timeline:f.timeline, offer:f.offer, language:lang, consent:"yes", submitted:new Date().toISOString(),
-    source:"Seller landing page", page: location.pathname
+    source:"Seller landing page", page: location.pathname,
+    leadType:"Seller", area:""
   };
   if (SHEET_URL){
     try{ fetch(SHEET_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(data)}).catch(()=>{}); }catch(e){}
